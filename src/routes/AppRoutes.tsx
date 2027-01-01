@@ -15,6 +15,8 @@ import { OfflineFieldApp } from '../pages/OfflineFieldApp';
 
 import { MyProfile } from '../pages/MyProfile';
 
+import { NotFound } from '../pages/NotFound';
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
@@ -26,6 +28,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="data-pipeline" element={<DataPipeline />} />
         <Route path="offline-field-app" element={<OfflineFieldApp />} />
         <Route path="my-profile" element={<MyProfile />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );
