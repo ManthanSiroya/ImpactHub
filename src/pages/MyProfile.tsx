@@ -37,7 +37,44 @@ const CountUp: React.FC<{ value: number }> = ({ value }) => {
 
 export const MyProfile: React.FC = () => {
   const currentUser = mockUsers[0];
+  const [profile, setProfile] = useState({
+    name: currentUser?.name ?? '',
+    email: currentUser?.email ?? '',
+    phoneNumber: currentUser?.phoneNumber ?? ''
+  });
+  const [profileDraft, setProfileDraft] = useState(profile);
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const pref = mockUserPreferences.find(p => p.userId === currentUser?.id);
+  const [preferences, setPreferences] = useState<Record<string, boolean>>({
+    'pi1': pref?.pushEnabled ?? false,
+    'pi2': pref?.smsEnabled ?? true,
+    'pi3': pref?.offlineSync ?? true,
+    'pi4': pref?.locationSharing ?? true
+  });
   if (!currentUser) return null;
+
+  const profileInitials = profile.name
+    .trim()
+    .split(/\s+/)
+    .map(part => part[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const openEditProfile = () => {
+    setProfileDraft(profile);
+    setIsEditProfileOpen(true);
+  };
+
+  const saveProfile = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setProfile({
+      name: profileDraft.name.trim(),
+      email: profileDraft.email.trim(),
+      phoneNumber: profileDraft.phoneNumber.trim()
+    });
+    setIsEditProfileOpen(false);
+  };
 
   const totalHours = mockCategoryHours.reduce((sum, c) => sum + c.hours, 0);
   
@@ -115,15 +152,6 @@ export const MyProfile: React.FC = () => {
       
     }));
 
-  // Preferences
-  const pref = mockUserPreferences.find(p => p.userId === currentUser.id);
-  const [preferences, setPreferences] = useState<Record<string, boolean>>({
-    'pi1': pref?.pushEnabled ?? false,
-    'pi2': pref?.smsEnabled ?? true,
-    'pi3': pref?.offlineSync ?? true,
-    'pi4': pref?.locationSharing ?? true
-  });
-
   const preferenceItems: PreferenceItemViewModel[] = [
     { id: 'pi1', title: 'Push Notifications', desc: 'Get alerted for urgent needs nearby', isActive: preferences['pi1'] },
     { id: 'pi2', title: 'SMS Alerts', desc: 'Receive critical updates via text', isActive: preferences['pi2'] },
@@ -172,13 +200,13 @@ export const MyProfile: React.FC = () => {
           <div className="profile-user-info-wrapper">
             {/* Avatar */}
             <div className="profile-avatar-container">
-              <div className="profile-avatar">{currentUser.initials}</div>
+              <div className="profile-avatar">{profileInitials || currentUser.initials}</div>
               <div className="profile-avatar-badge"><i className="fa-solid fa-star"></i></div>
             </div>
             
             {/* User Info */}
             <div className="profile-user-details">
-              <h2 className="profile-user-name">{currentUser.name}</h2>
+              <h2 className="profile-user-name">{profile.name}</h2>
               <p className="profile-user-role">{currentUser.role}</p>
               
               {/* Stats */}
@@ -199,7 +227,7 @@ export const MyProfile: React.FC = () => {
             </div>
           </div>
           
-          <button className="profile-edit-btn">Edit Profile</button>
+          <button type="button" className="profile-edit-btn" onClick={openEditProfile}>Edit Profile</button>
         </div>
 
         {/* Progression Timeline */}
@@ -452,6 +480,52 @@ export const MyProfile: React.FC = () => {
           </div>
         </div>
       </motion.div>
+      {isEditProfileOpen && (
+        <div
+          className="profile-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsEditProfileOpen(false);
+          }}
+        >
+          <section className="profile-edit-modal" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+            <h2 id="profile-edit-title">Edit Profile</h2>
+            <form onSubmit={saveProfile}>
+              <label>
+                Name
+                <input
+                  type="text"
+                  required
+                  value={profileDraft.name}
+                  onChange={(event) => setProfileDraft({ ...profileDraft, name: event.target.value })}
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  type="email"
+                  required
+                  value={profileDraft.email}
+                  onChange={(event) => setProfileDraft({ ...profileDraft, email: event.target.value })}
+                />
+              </label>
+              <label>
+                Phone
+                <input
+                  type="tel"
+                  value={profileDraft.phoneNumber}
+                  onChange={(event) => setProfileDraft({ ...profileDraft, phoneNumber: event.target.value })}
+                />
+              </label>
+              <div className="profile-edit-actions">
+                <button type="button" className="profile-edit-cancel" onClick={() => setIsEditProfileOpen(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="profile-edit-save">Save Changes</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   );
 };
