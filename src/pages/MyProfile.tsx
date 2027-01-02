@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
+import { useProfileStore } from '../stores/profileStore';
 import {
   mockUsers, 
   mockBadges, 
@@ -37,11 +38,8 @@ const CountUp: React.FC<{ value: number }> = ({ value }) => {
 
 export const MyProfile: React.FC = () => {
   const currentUser = mockUsers[0];
-  const [profile, setProfile] = useState({
-    name: currentUser?.name ?? '',
-    email: currentUser?.email ?? '',
-    phoneNumber: currentUser?.phoneNumber ?? ''
-  });
+  const profile = useProfileStore((state) => state.profile);
+  const updateProfile = useProfileStore((state) => state.updateProfile);
   const [profileDraft, setProfileDraft] = useState(profile);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const pref = mockUserPreferences.find(p => p.userId === currentUser?.id);
@@ -68,7 +66,7 @@ export const MyProfile: React.FC = () => {
 
   const saveProfile = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setProfile({
+    updateProfile({
       name: profileDraft.name.trim(),
       email: profileDraft.email.trim(),
       phoneNumber: profileDraft.phoneNumber.trim()

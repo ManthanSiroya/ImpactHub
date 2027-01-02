@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, animate } from 'framer-motion';
+import { useProfileStore } from '../stores/profileStore';
 import {
   mockUsers,
   mockLocations,
@@ -66,8 +67,9 @@ const AnimatedMetricCard: React.FC<{ metric: MetricType }> = ({ metric }) => {
 
 export const Dashboard: React.FC = () => {
   const [activeLeaderboardTab, setActiveLeaderboardTab] = useState<'LOCAL' | 'REGION' | 'GLOBAL'>('LOCAL');
+  const profile = useProfileStore((state) => state.profile);
 
-  const currentUser = mockUsers[0];
+  const currentUser = mockUsers[0] ? { ...mockUsers[0], ...profile } : undefined;
   if (!currentUser) return null;
   const userLocation = mockLocations.find(l => l.id === currentUser.locationId)?.name || 'Unknown';
 

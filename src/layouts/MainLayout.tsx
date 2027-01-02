@@ -2,18 +2,20 @@ import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from '../components/sidebar/Sidebar';
 import { Navbar } from '../components/navbar/Navbar';
+import { useProfileStore } from '../stores/profileStore';
 import { mockUsers, mockLocations } from '../data/mockData';
 
 export const MainLayout: React.FC = () => {
   const currentUser = mockUsers[0];
+  const profile = useProfileStore((state) => state.profile);
   const locationName = mockLocations.find(l => l.id === currentUser.locationId)?.name || 'Unknown';
   
   const currentUserProfile = {
     ...currentUser,
+    ...profile,
     role: currentUser.role,
     location: `${locationName} - Dharavi region`
   };
-  
   const location = useLocation();
   
   const getPageTitle = (path: string) => {
