@@ -2,12 +2,17 @@ import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from '../components/sidebar/Sidebar';
 import { Navbar } from '../components/navbar/Navbar';
-import { useProfileStore } from '../stores/profileStore';
+import { useState } from 'react';
+import type { EditableProfile, ProfileContextValue } from '../types/profile.types';
 import { mockUsers, mockLocations } from '../data/mockData';
 
 export const MainLayout: React.FC = () => {
   const currentUser = mockUsers[0];
-  const profile = useProfileStore((state) => state.profile);
+  const [profile, setProfile] = useState<EditableProfile>({
+    name: currentUser.name,
+    email: currentUser.email,
+    phoneNumber: currentUser.phoneNumber ?? ''
+  });
   const locationName = mockLocations.find(l => l.id === currentUser.locationId)?.name || 'Unknown';
   
   const currentUserProfile = {
@@ -36,7 +41,7 @@ export const MainLayout: React.FC = () => {
       <Sidebar userProfile={currentUserProfile} />
       <main className="main-content">
         <Navbar title={getPageTitle(location.pathname)} userProfile={currentUserProfile} />
-        <Outlet />
+        <Outlet context={{ profile, updateProfile: setProfile } satisfies ProfileContextValue} />
       </main>
     </>
   );

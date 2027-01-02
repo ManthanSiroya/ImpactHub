@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, animate } from 'framer-motion';
-import { useProfileStore } from '../stores/profileStore';
+import { useOutletContext } from 'react-router-dom';
+import type { ProfileContextValue } from '../types/profile.types';
 import {
   mockUsers,
   mockLocations,
@@ -67,7 +68,7 @@ const AnimatedMetricCard: React.FC<{ metric: MetricType }> = ({ metric }) => {
 
 export const Dashboard: React.FC = () => {
   const [activeLeaderboardTab, setActiveLeaderboardTab] = useState<'LOCAL' | 'REGION' | 'GLOBAL'>('LOCAL');
-  const profile = useProfileStore((state) => state.profile);
+  const { profile } = useOutletContext<ProfileContextValue>();
 
   const currentUser = mockUsers[0] ? { ...mockUsers[0], ...profile } : undefined;
   if (!currentUser) return null;

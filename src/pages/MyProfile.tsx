@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
-import { useProfileStore } from '../stores/profileStore';
+import { useOutletContext } from 'react-router-dom';
+import type { ProfileContextValue } from '../types/profile.types';
 import {
   mockUsers, 
   mockBadges, 
@@ -38,8 +39,7 @@ const CountUp: React.FC<{ value: number }> = ({ value }) => {
 
 export const MyProfile: React.FC = () => {
   const currentUser = mockUsers[0];
-  const profile = useProfileStore((state) => state.profile);
-  const updateProfile = useProfileStore((state) => state.updateProfile);
+  const { profile, updateProfile } = useOutletContext<ProfileContextValue>();
   const [profileDraft, setProfileDraft] = useState(profile);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const pref = mockUserPreferences.find(p => p.userId === currentUser?.id);
