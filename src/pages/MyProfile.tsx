@@ -42,6 +42,7 @@ export const MyProfile: React.FC = () => {
   const { profile, updateProfile } = useOutletContext<ProfileContextValue>();
   const [profileDraft, setProfileDraft] = useState(profile);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [profileSaveError, setProfileSaveError] = useState('');
   const pref = mockUserPreferences.find(p => p.userId === currentUser?.id);
   const [preferences, setPreferences] = useState<Record<string, boolean>>({
     'pi1': pref?.pushEnabled ?? false,
@@ -61,16 +62,21 @@ export const MyProfile: React.FC = () => {
 
   const openEditProfile = () => {
     setProfileDraft(profile);
+    setProfileSaveError('');
     setIsEditProfileOpen(true);
   };
 
   const saveProfile = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updateProfile({
+    const saved = updateProfile({
       name: profileDraft.name.trim(),
       email: profileDraft.email.trim(),
       phoneNumber: profileDraft.phoneNumber.trim()
     });
+    if (!saved) {
+      setProfileSaveError('Could not save your profile in this browser. Please try again.');
+      return;
+    }
     setIsEditProfileOpen(false);
   };
 
@@ -487,6 +493,7 @@ export const MyProfile: React.FC = () => {
         >
           <section className="profile-edit-modal" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
             <h2 id="profile-edit-title">Edit Profile</h2>
+            {profileSaveError && <p className="profile-edit-error" role="alert">{profileSaveError}</p>}
             <form onSubmit={saveProfile}>
               <label>
                 Name

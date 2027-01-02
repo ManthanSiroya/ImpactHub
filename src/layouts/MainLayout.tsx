@@ -6,13 +6,55 @@ import { useState } from 'react';
 import type { EditableProfile, ProfileContextValue } from '../types/profile.types';
 import { mockUsers, mockLocations } from '../data/mockData';
 
+const PROFILE_STORAGE_KEY = 'impacthub-profile';
+
+const isEditableProfile = (value: unknown): value is EditableProfile => {
+  if (typeof value !== 'object' || value === null) return false;
+
+  const profile = value as Record<string, unknown>;
+  return typeof profile.name === 'string'
+    && typeof profile.email === 'string'
+    && typeof profile.phoneNumber === 'string';
+};
+
+const loadProfile = (fallback: EditableProfile): EditableProfile => {
+  try {
+    const storedProfile = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!storedProfile) return fallback;
+
+    const parsedProfile: unknown = JSON.parse(storedProfile);
+    if (!isEditableProfile(parsedProfile)) {
+      throw new Error('Saved profile data is invalid.');
+    }
+
+    return parsedProfile;
+  } catch (error) {
+    console.error('Unable to load saved profile from local storage.', error);
+    return fallback;
+  }
+};
+
 export const MainLayout: React.FC = () => {
   const currentUser = mockUsers[0];
-  const [profile, setProfile] = useState<EditableProfile>({
+  const defaultProfile: EditableProfile = {
     name: currentUser.name,
     email: currentUser.email,
     phoneNumber: currentUser.phoneNumber ?? ''
-  });
+  };
+  const [profile, setProfile] = useState<EditableProfile>(() => loadProfile(defaultProfile));
+
+  const updateProfile = (nextProfile: EditableProfile): boolean => {
+    try {
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+    } catch (error) {
+      console.error('Unable to save profile to local storage.', error);
+      return false;
+    }
+
+    setProfile(nextProfile);
+    return true;
+  };
+
   const locationName = mockLocations.find(l => l.id === currentUser.locationId)?.name || 'Unknown';
   
   const currentUserProfile = {
@@ -41,7 +83,7 @@ export const MainLayout: React.FC = () => {
       <Sidebar userProfile={currentUserProfile} />
       <main className="main-content">
         <Navbar title={getPageTitle(location.pathname)} userProfile={currentUserProfile} />
-        <Outlet context={{ profile, updateProfile: setProfile } satisfies ProfileContextValue} />
+        <Outlet context={{ profile, updateProfile } satisfies ProfileContextValue} />
       </main>
     </>
   );

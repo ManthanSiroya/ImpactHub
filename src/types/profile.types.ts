@@ -6,5 +6,5 @@ export interface EditableProfile {
 
 export interface ProfileContextValue {
   profile: EditableProfile;
-  updateProfile: (profile: EditableProfile) => void;
+  updateProfile: (profile: EditableProfile) => boolean;
 }
